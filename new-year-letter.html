@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#120c0a" />
+  <meta name="description" content="A New Year letter for Charlie Mae, with a few memories kept close." />
+  <meta property="og:title" content="A letter for Charlie Mae, 2027" />
+  <meta property="og:description" content="A New Year letter, with a few memories kept close." />
+  <meta property="og:image" content="https://adoniskahwaji.github.io/sunflower-gift/assets/memory-2.jpg" />
+  <title>A letter for Charlie Mae, 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Outfit:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #120c0a; color: #fff6df; font-family: "Outfit", sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #veil {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      background: radial-gradient(ellipse at 50% 42%, transparent 0%, transparent 54%, rgba(8, 4, 3, 0.5) 100%);
+    }
+    #hint, #openBtn, #memoriesBtn, #replay, #mute {
+      position: fixed; z-index: 3;
+    }
+    #hint {
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%; transform: translateX(-50%);
+      width: min(90vw, 560px); text-align: center; pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    #hint .eyebrow {
+      letter-spacing: 0.28em; text-transform: uppercase; font-size: 11px;
+      color: rgba(243, 210, 122, 0.8);
+    }
+    #hint h1 {
+      margin-top: 8px; font-family: "Cormorant Garamond", serif;
+      font-style: italic; font-weight: 500; font-size: clamp(28px, 5vw, 44px);
+    }
+    #openBtn, #memoriesBtn, #replay {
+      left: 50%; transform: translateX(-50%);
+      bottom: max(28px, env(safe-area-inset-bottom));
+      border: 1px solid rgba(255, 246, 223, 0.28);
+      background: rgba(18, 12, 10, 0.42);
+      color: #fff6df; border-radius: 999px; padding: 12px 18px;
+      font: 400 14px/1 "Outfit", sans-serif; cursor: pointer;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+    #memoriesBtn, #replay { display: none; }
+    #memoriesBtn.visible, #replay.visible { display: block; }
+    #openBtn.hidden { display: none; }
+    #mute {
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      border: 1px solid rgba(255, 246, 223, 0.22);
+      background: rgba(18, 12, 10, 0.38);
+      color: #fff6df; border-radius: 999px; padding: 8px 12px;
+      font: 400 12px/1 "Outfit", sans-serif; cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    #album, #ending {
+      display: none; position: fixed; inset: 0; z-index: 6;
+      place-items: center; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      background: rgba(10, 6, 5, 0.62); backdrop-filter: blur(12px);
+    }
+    #album.show, #ending.show { display: grid; }
+    .album-wrap {
+      width: min(94vw, 540px);
+      display: grid; gap: 16px; justify-items: center;
+    }
+    .polaroid {
+      width: 100%;
+      background: #f6efe2;
+      padding: 16px 16px 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
+      transform: rotate(-1.4deg);
+      color: #3b2718;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+    .polaroid.leaving {
+      opacity: 0;
+      transform: rotate(-1.4deg) translateX(-22px);
+    }
+    .polaroid.entering {
+      opacity: 0;
+      transform: rotate(-1.4deg) translateX(22px);
+    }
+    .photo-well {
+      width: 100%;
+      display: grid; place-items: center;
+      background: #efe6d4;
+      overflow: hidden;
+    }
+    .photo-well img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(62vh, 560px);
+      object-fit: contain;
+    }
+    .photo-well img.portrait {
+      width: auto;
+      height: min(58vh, 540px);
+      max-width: 100%;
+    }
+    .sentence {
+      min-height: 4.4em;
+      margin-top: 16px;
+      font-family: "Caveat", cursive;
+      font-size: clamp(24px, 5.4vw, 32px);
+      line-height: 1.25;
+      text-align: center;
+    }
+    .count {
+      margin-top: 8px;
+      text-align: center;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: rgba(90, 58, 40, 0.7);
+    }
+    .album-nav {
+      display: flex; gap: 10px; width: 100%; justify-content: center;
+    }
+    .album-nav button {
+      border: 1px solid rgba(255, 246, 223, 0.28);
+      background: rgba(18, 12, 10, 0.5);
+      color: #fff6df; border-radius: 999px; padding: 12px 16px;
+      font: 400 14px/1 "Outfit", sans-serif; cursor: pointer;
+    }
+    .album-nav button:disabled { opacity: 0.35; cursor: default; }
+    #backToLetter, #endingLetter, #endingReplay {
+      border: 1px solid rgba(255, 246, 223, 0.28);
+      background: rgba(18, 12, 10, 0.5);
+      color: #fff6df; border-radius: 999px; padding: 12px 16px;
+      font: 400 14px/1 "Outfit", sans-serif; cursor: pointer;
+    }
+    #backToLetter {
+      background: transparent;
+      border-color: transparent;
+      color: rgba(255, 246, 223, 0.82);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .ending-wrap {
+      width: min(94vw, 640px);
+      display: grid; gap: 18px; justify-items: center;
+    }
+    .collage {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .collage figure {
+      margin: 0;
+      background: #f6efe2;
+      padding: 6px 6px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+    .collage figure:nth-child(1) { grid-column: span 3; transform: rotate(-2.2deg); }
+    .collage figure:nth-child(2) { grid-column: span 3; transform: rotate(1.6deg); }
+    .collage figure:nth-child(3) { grid-column: span 2; transform: rotate(-1.2deg); }
+    .collage figure:nth-child(4) { grid-column: span 2; transform: rotate(1.8deg); }
+    .collage figure:nth-child(5) { grid-column: span 2; transform: rotate(-1.4deg); }
+    .collage img {
+      width: 100%; height: 118px; object-fit: cover; display: block; background: #e7dcc8;
+    }
+    .ending-wish {
+      font-family: "Caveat", cursive;
+      font-size: clamp(30px, 6vw, 44px);
+      text-align: center;
+      color: #fff6df;
+      line-height: 1.2;
+    }
+    .ending-sign {
+      font-family: "Great Vibes", cursive;
+      font-size: 34px;
+      color: #f3d27a;
+    }
+    .ending-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    @media (max-width: 520px) {
+      .collage img { height: 86px; }
+    }
+    #fallback {
+      display: none; position: fixed; inset: 0; place-items: center;
+      padding: 32px; text-align: center; background: #120c0a; z-index: 10;
+    }
+    #fallback.show { display: grid; }
+  </style>
+</head>
+<body>
+  <div id="veil"></div>
+  <div id="hint">
+    <div class="eyebrow">New Year 2027</div>
+    <h1 id="title">A letter for Charlie Mae</h1>
+  </div>
+  <button id="mute" type="button">Sound on</button>
+  <button id="openBtn" type="button">Open the letter</button>
+  <button id="memoriesBtn" type="button">Look through our memories</button>
+  <button id="replay" type="button">Close and open again</button>
+  <div id="album" aria-hidden="true">
+    <div class="album-wrap">
+      <article class="polaroid" id="memoryCard">
+        <div class="photo-well">
+          <img id="memoryPhoto" alt="" />
+        </div>
+        <p class="sentence" id="memorySentence"></p>
+        <p class="count" id="memoryCount">1 of 5</p>
+      </article>
+      <div class="album-nav">
+        <button id="prevPhoto" type="button">Previous</button>
+        <button id="nextPhoto" type="button">Next memory</button>
+      </div>
+      <button id="backToLetter" type="button">Back to the letter</button>
+    </div>
+  </div>
+  <div id="ending" aria-hidden="true">
+    <div class="ending-wrap">
+      <div class="collage" id="collage"></div>
+      <p class="ending-wish">Happy New Year, Charlie Mae</p>
+      <p class="ending-sign">Adonis</p>
+      <div class="ending-nav">
+        <button id="endingLetter" type="button">Read the letter again</button>
+        <button id="endingReplay" type="button">Close and open again</button>
+      </div>
+    </div>
+  </div>
+  <div id="fallback"><p>This letter needs a browser that can draw 3D.</p></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const TO = "Charlie Mae";
+    const FROM = "Adonis";
+    const MEMORIES = [
+      {
+        src: "assets/memory-1.jpg",
+        alt: "A playful indoor photo of Charlie Mae and Adonis",
+        sentence: "I keep this one because we were simply ourselves, and that has always been enough."
+      },
+      {
+        src: "assets/memory-2.jpg",
+        alt: "Charlie Mae and Adonis under a bright blue sky",
+        sentence: "Under that open sky, I was only thinking of how lucky I was to be next to you."
+      },
+      {
+        src: "assets/memory-3.jpg",
+        alt: "Charlie Mae and Adonis making silly faces together",
+        sentence: "You make it easy to be unguarded. I hope 2027 is full of days that feel like this."
+      },
+      {
+        src: "assets/memory-4.jpg",
+        alt: "Charlie Mae and Adonis sitting together at a table",
+        sentence: "Even a quiet room feels lighter when you are sitting beside me."
+      },
+      {
+        src: "assets/memory-5.jpg",
+        alt: "A close photo of Charlie Mae and Adonis smiling together",
+        sentence: "If I could keep one feeling from this year, it would be this closeness."
+      }
+    ];
+
+    if (!window.WebGLRenderingContext) {
+      document.getElementById("fallback").classList.add("show");
+      throw new Error("WebGL unavailable");
+    }
+
+    const openBtn = document.getElementById("openBtn");
+    const memoriesBtn = document.getElementById("memoriesBtn");
+    const replayBtn = document.getElementById("replay");
+    const muteBtn = document.getElementById("mute");
+    const album = document.getElementById("album");
+    const ending = document.getElementById("ending");
+    const collage = document.getElementById("collage");
+    const memoryCard = document.getElementById("memoryCard");
+    const memoryPhoto = document.getElementById("memoryPhoto");
+    const memorySentence = document.getElementById("memorySentence");
+    const memoryCount = document.getElementById("memoryCount");
+    const prevPhoto = document.getElementById("prevPhoto");
+    const nextPhoto = document.getElementById("nextPhoto");
+    const backToLetter = document.getElementById("backToLetter");
+    const endingLetter = document.getElementById("endingLetter");
+    const endingReplay = document.getElementById("endingReplay");
+    const titleEl = document.getElementById("title");
+    const hintEl = document.getElementById("hint");
+
+    MEMORIES.forEach((memory) => {
+      const figure = document.createElement("figure");
+      const img = document.createElement("img");
+      img.src = memory.src;
+      img.alt = memory.alt;
+      figure.appendChild(img);
+      collage.appendChild(figure);
+    });
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x120c0a, 9, 24);
+    scene.background = new THREE.Color(0x100b09);
+
+    const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 50);
+    function placeIdleCamera() {
+      if (innerWidth < innerHeight) {
+        camera.fov = 52;
+        camera.position.set(0.18, 2.45, 7.6);
+        controls.target.set(0.22, 0.68, -0.05);
+      } else {
+        camera.fov = 38;
+        camera.position.set(0.12, 1.78, 4.7);
+        controls.target.set(0, 0.78, -0.35);
+      }
+      camera.updateProjectionMatrix();
+      camera.lookAt(controls.target);
+    }
+    camera.position.set(0.12, 1.78, 4.7);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.prepend(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.enablePan = false;
+    controls.minDistance = 2.4;
+    controls.maxDistance = 8;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.target.set(0, 0.78, -0.35);
+    controls.enabled = false;
+    placeIdleCamera();
+
+    scene.add(new THREE.HemisphereLight(0xffe2c0, 0x1a120e, 0.42));
+    const lamp = new THREE.PointLight(0xffd2a0, 10, 14, 2);
+    lamp.position.set(-1.6, 3.2, 1.8);
+    lamp.castShadow = true;
+    scene.add(lamp);
+    const fill = new THREE.DirectionalLight(0x9eb6ff, 0.18);
+    fill.position.set(3, 2, -2);
+    scene.add(fill);
+    const candleLight = new THREE.PointLight(0xffb15a, 8, 7, 2);
+    candleLight.position.set(1.35, 0.72, 0.55);
+    candleLight.castShadow = true;
+    scene.add(candleLight);
+
+    function makeCanvasTexture(width, height, draw) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      draw(ctx, canvas);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return { canvas, ctx, tex };
+    }
+
+    const wood = makeCanvasTexture(1024, 1024, (ctx, canvas) => {
+      ctx.fillStyle = "#3a271c";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < 90; i++) {
+        ctx.strokeStyle = `rgba(${70 + Math.random() * 40}, ${42 + Math.random() * 20}, ${24 + Math.random() * 12}, ${0.08 + Math.random() * 0.12})`;
+        ctx.lineWidth = 1 + Math.random() * 2;
+        ctx.beginPath();
+        const y = Math.random() * canvas.height;
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(300, y + Math.random() * 18, 700, y - Math.random() * 18, 1024, y + Math.random() * 10);
+        ctx.stroke();
+      }
+    });
+    wood.tex.wrapS = wood.tex.wrapT = THREE.RepeatWrapping;
+    wood.tex.repeat.set(3, 3);
+
+    const desk = new THREE.Mesh(
+      new THREE.CircleGeometry(7.4, 72),
+      new THREE.MeshStandardMaterial({ map: wood.tex, roughness: 0.74 })
+    );
+    desk.rotation.x = -Math.PI / 2;
+    desk.receiveShadow = true;
+    scene.add(desk);
+
+    const wall = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 10),
+      new THREE.MeshStandardMaterial({ color: 0x1a120f, roughness: 0.95 })
+    );
+    wall.position.set(0, 3.4, -4.6);
+    scene.add(wall);
+
+    const night = makeCanvasTexture(1024, 640, (ctx, canvas) => {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, "#07101f");
+      g.addColorStop(0.7, "#142033");
+      g.addColorStop(1, "#2a2430");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    });
+    const windowMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.6, 2.8),
+      new THREE.MeshBasicMaterial({ map: night.tex })
+    );
+    windowMesh.position.set(0.2, 2.15, -4.52);
+    scene.add(windowMesh);
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(4.85, 3.05, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.7 })
+    );
+    frame.position.set(0.2, 2.15, -4.58);
+    scene.add(frame);
+
+    const stars = Array.from({ length: 70 }, () => ({
+      x: Math.random() * 1024,
+      y: Math.random() * 420,
+      r: 0.6 + Math.random() * 1.4,
+      a: 0.35 + Math.random() * 0.65
+    }));
+    const bursts = [];
+
+    function drawNight(now) {
+      const ctx = night.ctx;
+      const g = ctx.createLinearGradient(0, 0, 0, 640);
+      g.addColorStop(0, "#07101f");
+      g.addColorStop(0.7, "#142033");
+      g.addColorStop(1, "#2a2430");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 640);
+      stars.forEach((star) => {
+        ctx.fillStyle = `rgba(255, 244, 220, ${star.a * (0.65 + 0.35 * Math.sin(now * 0.002 + star.x))})`;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = "rgba(255, 236, 196, 0.9)";
+      ctx.beginPath();
+      ctx.arc(820, 92, 28, 0, Math.PI * 2);
+      ctx.fill();
+      bursts.forEach((burst) => {
+        const age = (now - burst.t0) / 1400;
+        if (age > 1) return;
+        ctx.strokeStyle = `rgba(${burst.color}, ${1 - age})`;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2;
+          const dist = 8 + age * 54;
+          ctx.beginPath();
+          ctx.moveTo(burst.x, burst.y);
+          ctx.lineTo(burst.x + Math.cos(ang) * dist, burst.y + Math.sin(ang) * dist);
+          ctx.stroke();
+        }
+      });
+      night.tex.needsUpdate = true;
+    }
+
+    let nextBurst = 1800;
+    function maybeBurst(now) {
+      if (now < nextBurst) return;
+      bursts.push({
+        t0: now,
+        x: 180 + Math.random() * 680,
+        y: 70 + Math.random() * 180,
+        color: Math.random() > 0.5 ? "255, 196, 120" : "255, 150, 170"
+      });
+      if (bursts.length > 6) bursts.shift();
+      nextBurst = now + 1600 + Math.random() * 2200;
+    }
+
+    const candle = new THREE.Group();
+    candle.position.set(1.35, 0, 0.55);
+    scene.add(candle);
+    const wax = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.1, 0.42, 20),
+      new THREE.MeshStandardMaterial({ color: 0xf3e2c0, roughness: 0.55 })
+    );
+    wax.position.y = 0.21;
+    wax.castShadow = true;
+    candle.add(wax);
+    const flame = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a })
+    );
+    flame.position.y = 0.48;
+    flame.scale.set(0.7, 1.5, 0.7);
+    candle.add(flame);
+
+    const paperCanvas = document.createElement("canvas");
+    paperCanvas.width = 1024;
+    paperCanvas.height = 1400;
+    const paperCtx = paperCanvas.getContext("2d");
+    const paperTex = new THREE.CanvasTexture(paperCanvas);
+    paperTex.colorSpace = THREE.SRGBColorSpace;
+    paperTex.anisotropy = 8;
+    paperTex.minFilter = THREE.LinearFilter;
+    paperTex.generateMipmaps = false;
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      words.forEach((word) => {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else current = test;
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function letterLayout() {
+      const ctx = paperCtx;
+      const pieces = [];
+      pieces.push({ text: "31 December 2026", x: 940, y: 118, font: "500 28px 'Outfit', sans-serif", align: "right", color: "#6a4a28" });
+      let y = 210;
+      const add = (text, font, color, gap) => {
+        pieces.push({ text, x: 110, y, font, align: "left", color });
+        y += gap;
+      };
+      add(`My dearest ${TO},`, "600 58px 'Caveat', cursive", "#3b2718", 78);
+      y += 10;
+      const body = [
+        "As 2027 begins, I wanted this letter to find you.",
+        "This year was made of ordinary days that became precious because you were in them. Thank you for the laughter, the quiet company, and the way you make life feel kinder.",
+        "I kept a few of those moments. After this letter, I hope you will look through them slowly.",
+        "Wherever this new year takes you, I hope you know you are thought of, wished well, and held close in my heart."
+      ];
+      body.forEach((line) => {
+        ctx.font = "600 40px 'Caveat', cursive";
+        wrapText(ctx, line, 800).forEach((wrapped) => add(wrapped, "600 40px 'Caveat', cursive", "#3b2718", 50));
+        y += 18;
+      });
+      add("Happy New Year.", "600 50px 'Caveat', cursive", "#3b2718", 64);
+      add("With love,", "600 46px 'Caveat', cursive", "#3b2718", 58);
+      add(FROM, "600 62px 'Great Vibes', cursive", "#3b2718", 70);
+      return pieces;
+    }
+
+    function drawPaper(progress) {
+      const ctx = paperCtx;
+      ctx.fillStyle = "#f7efdc";
+      ctx.fillRect(0, 0, paperCanvas.width, paperCanvas.height);
+      ctx.fillStyle = "rgba(150, 110, 60, 0.05)";
+      for (let i = 0; i < 1800; i++) {
+        ctx.fillRect(Math.random() * 1024, Math.random() * 1400, 1.2, 1.2);
+      }
+      ctx.strokeStyle = "rgba(150, 110, 60, 0.18)";
+      ctx.strokeRect(48, 48, 928, 1304);
+
+      const pieces = letterLayout();
+      const glyphs = [];
+      pieces.forEach((piece) => {
+        ctx.font = piece.font;
+        ctx.textAlign = "left";
+        let cursor = piece.align === "right" ? piece.x - ctx.measureText(piece.text).width : piece.x;
+        [...piece.text].forEach((ch) => {
+          const w = ctx.measureText(ch).width;
+          glyphs.push({ ch, x: cursor, y: piece.y, font: piece.font, color: piece.color, w });
+          cursor += w;
+        });
+      });
+
+      const shown = Math.floor(glyphs.length * Math.max(0, Math.min(1, progress)));
+      let pen = null;
+      for (let i = 0; i < shown; i++) {
+        const g = glyphs[i];
+        ctx.font = g.font;
+        ctx.fillStyle = g.color;
+        ctx.textAlign = "left";
+        ctx.fillText(g.ch, g.x, g.y);
+        pen = g;
+      }
+      if (pen && progress > 0 && progress < 1) {
+        ctx.save();
+        ctx.translate(pen.x + pen.w + 4, pen.y - 8);
+        ctx.rotate(-0.7);
+        ctx.fillStyle = "#2b2118";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(5, 22);
+        ctx.lineTo(-3, 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#c9a15a";
+        ctx.fillRect(-2, 18, 6, 8);
+        ctx.restore();
+      }
+      paperTex.needsUpdate = true;
+    }
+
+    drawPaper(0);
+
+    const address = makeCanvasTexture(1024, 700, (ctx) => {
+      ctx.fillStyle = "#f3e6cc";
+      ctx.fillRect(0, 0, 1024, 700);
+      ctx.fillStyle = "#5a3a28";
+      ctx.textAlign = "center";
+      ctx.font = "400 92px 'Great Vibes', cursive";
+      ctx.fillText(`For ${TO}`, 512, 300);
+      ctx.font = "500 30px 'Cormorant Garamond', serif";
+      ctx.fillText("New Year 2027", 512, 370);
+    });
+
+    const letter = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.55, 2.12),
+      new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.86, side: THREE.DoubleSide })
+    );
+    letter.castShadow = true;
+    letter.receiveShadow = true;
+
+    const envelope = new THREE.Group();
+    scene.add(envelope);
+
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf3e6cc, roughness: 0.8 });
+    const insideMat = new THREE.MeshStandardMaterial({ color: 0xe7d3b0, roughness: 0.84, side: THREE.DoubleSide });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 1.5), paperMat);
+    body.position.y = 0.03;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    envelope.add(body);
+
+    const pocket = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 1.5),
+      new THREE.MeshStandardMaterial({ map: address.tex, roughness: 0.82 })
+    );
+    pocket.rotation.x = -Math.PI / 2;
+    pocket.position.y = 0.065;
+    envelope.add(pocket);
+
+    const flapPivot = new THREE.Group();
+    flapPivot.position.set(0, 0.07, -0.74);
+    envelope.add(flapPivot);
+    const flapShape = new THREE.Shape();
+    flapShape.moveTo(-1.1, 0);
+    flapShape.lineTo(1.1, 0);
+    flapShape.lineTo(0, 1.02);
+    flapShape.closePath();
+    const flap = new THREE.Mesh(new THREE.ShapeGeometry(flapShape), insideMat);
+    flap.rotation.x = -Math.PI / 2;
+    flapPivot.add(flap);
+
+    const sealMat = new THREE.MeshStandardMaterial({ color: 0x8d1f2d, roughness: 0.42 });
+    const sealLeft = new THREE.Mesh(new THREE.CircleGeometry(0.15, 28, Math.PI / 2, Math.PI), sealMat);
+    const sealRight = new THREE.Mesh(new THREE.CircleGeometry(0.15, 28, -Math.PI / 2, Math.PI), sealMat);
+    sealLeft.rotation.x = -Math.PI / 2;
+    sealRight.rotation.x = -Math.PI / 2;
+    sealLeft.position.set(0, 0.03, 0.42);
+    sealRight.position.set(0, 0.03, 0.42);
+    flapPivot.add(sealLeft);
+    flapPivot.add(sealRight);
+
+    letter.position.set(0, 0.04, 0.02);
+    letter.rotation.x = -Math.PI / 2;
+    letter.scale.set(0.9, 0.58, 1);
+    letter.visible = false;
+    envelope.add(letter);
+
+    const loader = new THREE.TextureLoader();
+    const polaroids = [];
+    MEMORIES.forEach((memory, index) => {
+      const group = new THREE.Group();
+      const card = new THREE.Mesh(
+        new THREE.BoxGeometry(0.72, 0.02, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.7 })
+      );
+      card.castShadow = true;
+      card.receiveShadow = true;
+      group.add(card);
+      const photo = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.6, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0xd9cbb3, roughness: 0.8 })
+      );
+      photo.rotation.x = -Math.PI / 2;
+      photo.position.y = 0.012;
+      group.add(photo);
+      loader.load(memory.src, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        photo.material.map = tex;
+        photo.material.color.set(0xffffff);
+        photo.material.needsUpdate = true;
+        const aspect = tex.image.width / tex.image.height;
+        if (aspect >= 1) photo.scale.set(1, 1 / aspect, 1);
+        else photo.scale.set(aspect, 1, 1);
+      });
+      group.visible = false;
+      group.position.set(-1.6 + index * 0.18, 0.04 + index * 0.012, 1.15);
+      group.rotation.y = -0.3 + index * 0.08;
+      scene.add(group);
+      polaroids.push(group);
+    });
+
+    let opening = false;
+    let opened = false;
+    let memoriesReady = false;
+    let albumOpen = false;
+    let endingOpen = false;
+    let letterFocus = false;
+    let turning = false;
+    let memoryIndex = 0;
+    let sentenceTimer = 0;
+    let t0 = 0;
+    let writeStart = 0;
+    let lastWrite = -1;
+    let paperPlayed = false;
+    let crackPlayed = false;
+    const WRITE_MS = 14000;
+    const OPEN_MS = 6800;
+
+    let audioCtx = null;
+    let soundOn = true;
+    const music = new Audio("audio/gymnopedie.ogg");
+    music.loop = true;
+    music.preload = "auto";
+    music.volume = 0.34;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playNoise(duration, freq, gainValue) {
+      if (!soundOn) return;
+      ensureAudio();
+      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * duration, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const env = Math.sin(Math.PI * i / data.length);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = freq;
+      const gain = audioCtx.createGain();
+      gain.gain.value = gainValue;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start();
+    }
+
+    function playMusic() {
+      music.muted = !soundOn;
+      const attempt = music.play();
+      if (attempt && attempt.catch) attempt.catch(() => {});
+    }
+
+    function playPageTurn() {
+      playNoise(0.28, 1600, 0.055);
+    }
+
+    muteBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      muteBtn.textContent = soundOn ? "Sound on" : "Muted";
+      music.muted = !soundOn;
+      if (soundOn && (opening || opened)) playMusic();
+    });
+
+    function easeInOut(x) {
+      return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    }
+
+    function startOpen() {
+      if (opening || opened || albumOpen || endingOpen) return;
+      opening = true;
+      t0 = performance.now();
+      paperPlayed = false;
+      crackPlayed = false;
+      openBtn.classList.add("hidden");
+      ensureAudio();
+      playMusic();
+    }
+
+    function writeSentence(text) {
+      clearInterval(sentenceTimer);
+      memorySentence.textContent = "";
+      let i = 0;
+      sentenceTimer = setInterval(() => {
+        i += 1;
+        memorySentence.textContent = text.slice(0, i);
+        if (i >= text.length) clearInterval(sentenceTimer);
+      }, 28);
+    }
+
+    function showMemory(index) {
+      memoryIndex = index;
+      const memory = MEMORIES[index];
+      memoryPhoto.onload = () => {
+        memoryPhoto.classList.toggle("portrait", memoryPhoto.naturalHeight > memoryPhoto.naturalWidth);
+      };
+      memoryPhoto.src = memory.src;
+      memoryPhoto.alt = memory.alt;
+      if (memoryPhoto.complete) memoryPhoto.onload();
+      memoryCount.textContent = `${index + 1} of ${MEMORIES.length}`;
+      prevPhoto.disabled = index === 0;
+      nextPhoto.textContent = index === MEMORIES.length - 1 ? "Keep this close" : "Next memory";
+      writeSentence(memory.sentence);
+    }
+
+    function turnTo(index) {
+      if (turning || index === memoryIndex || index < 0 || index >= MEMORIES.length) return;
+      turning = true;
+      playPageTurn();
+      memoryCard.classList.add("leaving");
+      setTimeout(() => {
+        showMemory(index);
+        memoryCard.classList.remove("leaving");
+        memoryCard.classList.add("entering");
+        requestAnimationFrame(() => {
+          memoryCard.classList.remove("entering");
+          turning = false;
+        });
+      }, 280);
+    }
+
+    function focusLetterCamera() {
+      camera.fov = innerWidth < innerHeight ? 42 : 38;
+      camera.updateProjectionMatrix();
+      camera.position.set(0, 1.05, innerWidth < innerHeight ? 5.35 : 4.5);
+      controls.target.set(0, 1.0, 0.57);
+      camera.lookAt(controls.target);
+    }
+
+    function openAlbum() {
+      albumOpen = true;
+      endingOpen = false;
+      letterFocus = false;
+      album.classList.add("show");
+      album.setAttribute("aria-hidden", "false");
+      ending.classList.remove("show");
+      ending.setAttribute("aria-hidden", "true");
+      memoriesBtn.classList.remove("visible");
+      replayBtn.classList.remove("visible");
+      hintEl.style.opacity = "0";
+      memoryCard.classList.remove("leaving", "entering");
+      showMemory(0);
+    }
+
+    function hideAlbum() {
+      albumOpen = false;
+      album.classList.remove("show");
+      album.setAttribute("aria-hidden", "true");
+      clearInterval(sentenceTimer);
+    }
+
+    function showEnding() {
+      hideAlbum();
+      endingOpen = true;
+      letterFocus = false;
+      ending.classList.add("show");
+      ending.setAttribute("aria-hidden", "false");
+      hintEl.style.opacity = "0";
+      playPageTurn();
+    }
+
+    function returnToLetter() {
+      hideAlbum();
+      endingOpen = false;
+      letterFocus = true;
+      ending.classList.remove("show");
+      ending.setAttribute("aria-hidden", "true");
+      titleEl.textContent = `A letter for ${TO}`;
+      hintEl.style.opacity = "1";
+      memoriesBtn.classList.add("visible");
+      replayBtn.classList.remove("visible");
+      focusLetterCamera();
+    }
+
+    function resetLetter() {
+      opening = false;
+      opened = false;
+      memoriesReady = false;
+      albumOpen = false;
+      endingOpen = false;
+      letterFocus = false;
+      turning = false;
+      flapPivot.rotation.x = 0;
+      sealLeft.position.set(0, 0.03, 0.42);
+      sealRight.position.set(0, 0.03, 0.42);
+      sealLeft.rotation.z = 0;
+      sealRight.rotation.z = 0;
+      sealLeft.visible = true;
+      sealRight.visible = true;
+      letter.visible = false;
+      letter.position.set(0, 0.04, 0.02);
+      letter.rotation.set(-Math.PI / 2, 0, 0);
+      letter.scale.set(0.9, 0.58, 1);
+      polaroids.forEach((card, index) => {
+        card.visible = false;
+        card.position.set(-1.6 + index * 0.18, 0.04 + index * 0.012, 1.15);
+      });
+      controls.enabled = false;
+      placeIdleCamera();
+      openBtn.classList.remove("hidden");
+      memoriesBtn.classList.remove("visible");
+      replayBtn.classList.remove("visible");
+      album.classList.remove("show");
+      ending.classList.remove("show");
+      memoryCard.classList.remove("leaving", "entering");
+      writeStart = 0;
+      lastWrite = -1;
+      drawPaper(0);
+      hintEl.style.opacity = "1";
+      titleEl.textContent = `A letter for ${TO}`;
+      music.pause();
+      music.currentTime = 0;
+    }
+
+    openBtn.addEventListener("click", startOpen);
+    memoriesBtn.addEventListener("click", openAlbum);
+    replayBtn.addEventListener("click", resetLetter);
+    prevPhoto.addEventListener("click", () => {
+      if (memoryIndex > 0) turnTo(memoryIndex - 1);
+    });
+    nextPhoto.addEventListener("click", () => {
+      if (memoryIndex < MEMORIES.length - 1) turnTo(memoryIndex + 1);
+      else showEnding();
+    });
+    backToLetter.addEventListener("click", returnToLetter);
+    endingLetter.addEventListener("click", returnToLetter);
+    endingReplay.addEventListener("click", resetLetter);
+    renderer.domElement.addEventListener("pointerup", () => {
+      if (!opened && !opening) startOpen();
+    });
+
+    let touchX = 0;
+    album.addEventListener("touchstart", (event) => {
+      touchX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    album.addEventListener("touchend", (event) => {
+      const dx = event.changedTouches[0].clientX - touchX;
+      if (dx < -40 && memoryIndex < MEMORIES.length - 1) turnTo(memoryIndex + 1);
+      if (dx > 40 && memoryIndex > 0) turnTo(memoryIndex - 1);
+    }, { passive: true });
+    addEventListener("keydown", (event) => {
+      if (!albumOpen) return;
+      if (event.key === "ArrowRight") nextPhoto.click();
+      if (event.key === "ArrowLeft") prevPhoto.click();
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      maybeBurst(now);
+      drawNight(now);
+      const flicker = 7.2 + Math.sin(now * 0.017) * 1.1 + Math.sin(now * 0.041) * 0.6;
+      candleLight.intensity = flicker;
+      flame.scale.y = 1.4 + Math.sin(now * 0.02) * 0.18;
+      flame.position.y = 0.48 + Math.sin(now * 0.02) * 0.01;
+
+      if (opening) {
+        const t = Math.min(1, (now - t0) / OPEN_MS);
+        const crackT = easeInOut(Math.min(1, t / 0.2));
+        const flapT = easeInOut(Math.max(0, Math.min(1, (t - 0.2) / 0.26)));
+        const riseT = easeInOut(Math.max(0, Math.min(1, (t - 0.42) / 0.3)));
+        const readT = easeInOut(Math.max(0, Math.min(1, (t - 0.7) / 0.3)));
+
+        sealLeft.position.x = -crackT * 0.08;
+        sealRight.position.x = crackT * 0.08;
+        sealLeft.rotation.z = crackT * 0.5;
+        sealRight.rotation.z = -crackT * 0.5;
+        if (crackT > 0.2 && !crackPlayed) {
+          playNoise(0.12, 1800, 0.08);
+          crackPlayed = true;
+        }
+        if (crackT >= 1) {
+          sealLeft.visible = false;
+          sealRight.visible = false;
+        }
+
+        flapPivot.rotation.x = -flapT * 2.45;
+        letter.visible = flapT > 0.4;
+        letter.position.y = 0.05 + riseT * 0.95;
+        letter.position.z = 0.02 + riseT * 0.55;
+        letter.rotation.x = -Math.PI / 2 + riseT * (Math.PI / 2);
+        letter.scale.set(0.9 + riseT * 0.06, 0.58 + riseT * 0.42, 1);
+        if (riseT > 0.15 && !paperPlayed) {
+          playNoise(0.42, 1200, 0.07);
+          paperPlayed = true;
+        }
+
+        camera.position.x += (0.0 - camera.position.x) * 0.04;
+        camera.position.y += ((1.35 + readT * 0.05) - camera.position.y) * 0.04;
+        const readZ = innerWidth < innerHeight ? 5.5 : 4.35;
+        camera.position.z += ((readZ - readT * 0.15) - camera.position.z) * 0.04;
+        controls.target.y += ((0.55 + readT * 0.45) - controls.target.y) * 0.05;
+        camera.lookAt(controls.target);
+
+        if (t >= 1) {
+          opening = false;
+          opened = true;
+          controls.enabled = true;
+          writeStart = now;
+          hintEl.style.opacity = "0";
+          letter.rotation.set(0, 0, 0);
+          letter.position.set(0, 1.0, 0.57);
+          letter.scale.set(0.96, 1, 1);
+          camera.fov = innerWidth < innerHeight ? 42 : 38;
+          camera.updateProjectionMatrix();
+          camera.position.set(0, 1.05, innerWidth < innerHeight ? 5.35 : 4.5);
+          controls.target.set(0, 1.0, 0.57);
+          camera.lookAt(controls.target);
+        }
+      } else if (opened && !memoriesReady) {
+        const write = Math.min(1, (now - writeStart) / WRITE_MS);
+        if (Math.abs(write - lastWrite) > 0.008 || (write === 1 && lastWrite !== 1)) {
+          drawPaper(write);
+          lastWrite = write;
+        }
+        if (write >= 1) {
+          memoriesReady = true;
+          polaroids.forEach((card) => { card.visible = true; });
+          titleEl.textContent = "A few memories I kept";
+          hintEl.style.opacity = "1";
+          memoriesBtn.classList.add("visible");
+        }
+      } else if (memoriesReady && !albumOpen && !endingOpen && !letterFocus) {
+        const portrait = innerWidth < innerHeight;
+        polaroids.forEach((card, index) => {
+          const targetX = (portrait ? -1.02 : -1.35) + index * (portrait ? 0.48 : 0.62);
+          card.position.x += (targetX - card.position.x) * 0.05;
+          card.position.z += (1.35 - card.position.z) * 0.05;
+          card.rotation.y += ((-0.35 + index * 0.16) - card.rotation.y) * 0.05;
+        });
+        camera.position.x += (0.15 - camera.position.x) * 0.03;
+        camera.position.y += (1.55 - camera.position.y) * 0.03;
+        camera.fov += ((portrait ? 50 : 38) - camera.fov) * 0.04;
+        camera.updateProjectionMatrix();
+        camera.position.z += ((portrait ? 9.1 : 5.3) - camera.position.z) * 0.03;
+        controls.target.y += (0.7 - controls.target.y) * 0.04;
+      } else if (!opened) {
+        envelope.rotation.y = Math.sin(now * 0.0004) * 0.08;
+        camera.lookAt(controls.target);
+      }
+
+      if (controls.enabled) controls.update();
+      renderer.render(scene, camera);
+    }
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      if (!opening && !opened) placeIdleCamera();
+      else if (letterFocus) focusLetterCamera();
+    });
+
+    function paintAddress() {
+      const ctx = address.ctx;
+      ctx.fillStyle = "#f3e6cc";
+      ctx.fillRect(0, 0, 1024, 700);
+      ctx.fillStyle = "#5a3a28";
+      ctx.textAlign = "center";
+      ctx.font = "400 92px 'Great Vibes', cursive";
+      ctx.fillText(`For ${TO}`, 512, 300);
+      ctx.font = "500 30px 'Cormorant Garamond', serif";
+      ctx.fillText("New Year 2027", 512, 370);
+      address.tex.needsUpdate = true;
+    }
+
+    const start = () => {
+      paintAddress();
+      drawPaper(0);
+      requestAnimationFrame(animate);
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+    else start();
+  </script>
+</body>
+</html>
